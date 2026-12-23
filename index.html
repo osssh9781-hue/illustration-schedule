@@ -257,6 +257,13 @@
   .pick-cell:hover{ border-color:var(--border-strong); }
   .pick-cell.mine{ background:var(--brand); border-color:var(--brand); color:#fff; font-weight:700; }
   .pick-cell.elsewhere{ opacity:0.35; cursor:not-allowed; }
+  .pick-cell.completed-page{
+    background:#6f746f!important;border-color:#5f645f!important;color:#fff!important;
+    opacity:1!important;cursor:not-allowed!important;font-weight:800;box-shadow:none!important;
+    flex-direction:column;gap:1px;line-height:1.05;
+  }
+  .pick-cell.completed-page .done-label{font-size:8.5px;font-weight:800;letter-spacing:-.02em;}
+  .pick-cell.completed-page.mine{background:#59635b!important;border-color:#4f594f!important;}
   .pick-cell.spread{ box-shadow: inset 0 0 0 1.5px var(--success); }
 
   .modal-actions{ display:flex; gap:8px; }
@@ -443,9 +450,89 @@
     font-weight:500;cursor:pointer;min-height:0;
   }
   .page-cell.add-page-cell:hover{border-color:var(--brand);background:var(--brand-soft);}
+
+  /* Per-stage page deletion */
+  .stage-delete-toggle{
+    width:28px;height:28px;flex:0 0 auto;margin-right:9px;border:1px solid var(--border);
+    border-radius:7px;background:var(--surface);color:var(--ink-faint);cursor:pointer;font-size:13px;
+  }
+  .stage-delete-toggle:hover{background:var(--danger-soft);border-color:var(--danger);color:var(--danger);}
+  .stage-delete-toggle.on{background:var(--danger);border-color:var(--danger);color:#fff;}
+  .stage-delete-panel{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;
+    padding:8px 9px;border:1px dashed var(--danger);border-radius:8px;background:var(--danger-soft);
+    color:var(--danger);font-size:10.5px;font-weight:700;
+  }
+  .stage-delete-panel .small-btn{border-color:var(--danger);color:var(--danger);background:#fff;}
+  .stage-delete-panel .small-btn:hover{background:var(--danger);color:#fff;}
+  .mini-btn.delete-page-btn{
+    bottom:2px;right:2px;top:auto;width:18px;height:18px;border:1px solid var(--danger);
+    background:rgba(255,255,255,.97);color:var(--danger);font-size:11px;font-weight:900;z-index:3;
+  }
+  .mini-btn.delete-page-btn:hover{background:var(--danger);color:#fff;}
+  .page-cell.delete-target{box-shadow:inset 0 0 0 1px rgba(174,89,114,.4);}
+
   @media(max-width:520px){
     .project-stage-add{grid-template-columns:1fr 1fr;}
     .project-stage-add .stage-add-pages{max-width:none;}
+  }
+
+  /* Project workflow status + reorder */
+  .project-order-hint{margin-top:-4px;margin-bottom:10px;}
+  .project-row-main{display:flex;align-items:flex-start;gap:8px;min-width:0;flex:1;}
+  .project-copy{min-width:0;flex:1;}
+  .project-drag-handle{
+    width:28px;height:28px;flex:0 0 auto;border:1px dashed var(--border-strong);border-radius:7px;
+    background:var(--surface-soft);color:var(--ink-faint);font-size:13px;font-weight:800;cursor:grab;
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .project-drag-handle:hover{color:var(--ink-soft);border-color:var(--ink-faint);}
+  .proj-row.project-dragging{opacity:.7;border-color:var(--brand);box-shadow:var(--shadow-md);}
+  body.project-reordering{user-select:none;-webkit-user-select:none;}
+  .status-btn{
+    height:28px;padding:0 8px;border-radius:7px;border:1px solid var(--border);
+    background:var(--surface);color:var(--ink-soft);font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap;
+  }
+  .status-btn:hover{background:var(--surface-soft);color:var(--ink);}
+  .status-btn.complete-btn.on{background:var(--success);border-color:var(--success);color:#fff;}
+  .status-btn.settle-btn.on{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .status-btn.settle-btn.pending{border-color:var(--warning);color:var(--warning);background:#fffaf2;}
+  .tab.payment-pending{box-shadow:inset 0 -2px 0 var(--warning);}
+  .tab.settled{opacity:.48;}
+  .project-jump{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:7px 9px;
+    margin:5px 0 4px;border:1px solid var(--border);border-radius:7px;background:var(--surface-soft);
+    color:var(--ink);font-size:11px;font-weight:700;cursor:pointer;text-align:left;
+  }
+  .project-jump:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft);}
+  .project-jump .jump-arrow{font-size:13px;color:var(--brand);}
+  .other-project-entry{margin-bottom:7px;}
+
+  /* Stronger planning / completion states */
+  .page-cell.has-date:not(.on){
+    background:
+      repeating-linear-gradient(135deg,var(--accent-soft) 0,var(--accent-soft) 7px,transparent 7px,transparent 13px),
+      var(--surface);
+    border-color:var(--accent);
+  }
+  .page-cell.has-date:not(.on)::after{width:6px;height:6px;background:var(--accent);}
+  .cal-day.plan-done{
+    background:rgba(76,122,81,.12);
+    box-shadow:inset 0 0 0 1px rgba(76,122,81,.24);
+  }
+  .cal-day.plan-done::after{
+    content:"✓";position:absolute;top:3px;right:4px;font-size:9px;font-weight:900;color:var(--success);
+  }
+  .chip.task-done{opacity:.56;text-decoration:line-through;text-decoration-thickness:1px;}
+  .chip.deadline-chip{
+    color:#fff!important;font-weight:900!important;border-width:1px!important;
+    box-shadow:0 1px 3px rgba(30,25,15,.22)!important;letter-spacing:-.01em;
+  }
+  .deadline-btn.on{background:var(--brand)!important;border-color:var(--brand)!important;color:#fff!important;}
+  @media(max-width:430px){
+    .proj-row{align-items:flex-start;}
+    .proj-row .actions{max-width:150px;flex-wrap:wrap;justify-content:flex-end;}
+    .status-btn{padding:0 6px;font-size:10px;}
   }
 </style>
 </head>
@@ -480,7 +567,7 @@
 <div class="overlay" id="settingsOverlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" tabindex="-1">
     <h3 class="display" id="settingsTitle">설정</h3><div class="modal-sub">프로젝트와 작업 단계를 관리하세요</div>
-    <label class="section-label">프로젝트</label><div id="projList"></div>
+    <label class="section-label">프로젝트</label><p class="muted project-order-hint">↕ 프로젝트 왼쪽 핸들을 길게 누르고 위아래로 끌면 순서를 바꿀 수 있어요. 작업 완료와 정산 완료는 별도로 관리됩니다.</p><div id="projList"></div>
     <div class="field-row"><div class="field"><label for="newProjName">새 프로젝트 이름</label><input id="newProjName" maxlength="80" placeholder="예: 초등교재 3권"></div>
     <div class="field" style="max-width:100px"><label for="newProjPages">총 페이지</label><input type="number" id="newProjPages" placeholder="38" min="1" max="500" step="1"></div></div>
     <div class="field"><label>필요한 작업을 모두 선택하세요</label><div class="stage-choices" id="newProjStageList"></div><p class="muted" id="pageRequirementHint"></p></div>
@@ -548,6 +635,8 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<'
 const safeKey = k => typeof k === 'string' && /^[a-z][a-z0-9_-]{0,79}$/i.test(k) && !['__proto__','constructor','prototype'].includes(k);
 function pad(n){ return String(n).padStart(2,'0'); }
 function dateKey(y,m,d){ return `${y}-${pad(m+1)}-${pad(d)}`; }
+function todayKey(){ const d=new Date(); return dateKey(d.getFullYear(),d.getMonth(),d.getDate()); }
+function compactDate(key){ if(!validDate(key)) return ''; const [,m,d]=key.split('-').map(Number); return `${m}/${d}`; }
 function validDate(key){
   if(typeof key !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
   const [y,m,d]=key.split('-').map(Number), dt=new Date(y,m-1,d);
@@ -561,7 +650,7 @@ function hashColor(key){
   return colors[hash%colors.length];
 }
 let state=null, activeProjectId=null, saveBlocked=false, ready=false;
-let expandedStages={}, calendarViewMode='active';
+let expandedStages={}, calendarViewMode='active', stageDeleteMode=null;
 let viewYear=new Date().getFullYear(), viewMonth=new Date().getMonth();
 let newProjStages=new Set(['sketch','line']);
 function stageDef(key){ return state.stageDefs.find(d=>d.key===key); }
@@ -667,6 +756,55 @@ function bindStageReorder(root,proj){
     };
   });
 }
+function bindProjectReorder(list){
+  list.querySelectorAll('.project-drag-handle').forEach(handle=>{
+    handle.onpointerdown=e=>{
+      if(e.pointerType==='mouse'&&e.button!==0) return;
+      const row=handle.closest('.proj-row');if(!row) return;
+      const pointerId=e.pointerId,startY=e.clientY,original=state.projects.map(p=>p.id).join('|');
+      let timer=null,dragging=false,moved=false,cancelled=false;
+      const cleanup=()=>{
+        clearTimeout(timer);
+        window.removeEventListener('pointermove',move,{capture:true});
+        window.removeEventListener('pointerup',finish,{capture:true});
+        window.removeEventListener('pointercancel',finish,{capture:true});
+      };
+      const startDrag=()=>{
+        if(cancelled||!editable()) return;
+        dragging=true;row.classList.add('project-dragging');document.body.classList.add('project-reordering');
+        try{handle.setPointerCapture(pointerId);}catch(_){}
+        try{navigator.vibrate?.(12);}catch(_){}
+      };
+      const move=ev=>{
+        if(ev.pointerId!==pointerId) return;
+        if(!dragging){if(Math.abs(ev.clientY-startY)>8){cancelled=true;clearTimeout(timer);}return;}
+        ev.preventDefault();moved=true;
+        const others=[...list.querySelectorAll('.proj-row:not(.project-dragging)')];
+        let before=null;
+        for(const el of others){const r=el.getBoundingClientRect();if(ev.clientY<r.top+r.height/2){before=el;break;}}
+        if(before) list.insertBefore(row,before); else list.append(row);
+      };
+      const finish=ev=>{
+        if(ev.pointerId!==pointerId) return;
+        cleanup();
+        if(!dragging) return;
+        ev.preventDefault();
+        try{handle.releasePointerCapture(pointerId);}catch(_){}
+        row.classList.remove('project-dragging');document.body.classList.remove('project-reordering');
+        const order=[...list.querySelectorAll('.proj-row')].map(el=>el.dataset.project);
+        if(moved&&order.join('|')!==original){
+          const byId=new Map(state.projects.map(p=>[p.id,p]));
+          state.projects=order.map(id=>byId.get(id)).filter(Boolean);
+          scheduleSave();renderTabs();showToast('프로젝트 순서를 저장했어요');
+        }
+      };
+      timer=setTimeout(startDrag,220);
+      window.addEventListener('pointermove',move,{capture:true});
+      window.addEventListener('pointerup',finish,{capture:true});
+      window.addEventListener('pointercancel',finish,{capture:true});
+    };
+  });
+}
 function pageDifficulty(p){
   const n=Number(p?.difficulty);
   return n===1||n===2||n===3?n:(p?.spread?3:2);
@@ -693,6 +831,31 @@ function addStagePage(proj,key){
   syncProjectPageTotal(proj);
   return next;
 }
+function deleteStagePage(proj,key,page){
+  const list=stagePageList(proj,key),index=list.indexOf(page);
+  if(index<0) return false;
+  const hasData=!!page.done||!!page.date;
+  if(hasData&&!window.confirm(`${stageLabel(key)} ${page.num}페이지에 완료/일정 기록이 있어요. 그래도 삭제할까요?`)) return false;
+  list.splice(index,1);
+  list.forEach((p,i)=>{p.num=i+1;});
+  syncProjectPageTotal(proj);
+  return true;
+}
+function deleteStageFromProject(proj,key){
+  const list=isPerPage(key)?stagePageList(proj,key):[];
+  const single=isPerPage(key)?null:getSingle(proj,key);
+  const hasRecords=list.some(p=>p.done||p.date)||!!single?.done||!!single?.date||!!projectDeadline(proj,key);
+  const warning=hasRecords?'\n이 단계의 완료/일정/마감 기록도 함께 삭제됩니다.':'';
+  if(!window.confirm(`${stageLabel(key)} 단계를 이 프로젝트에서 삭제할까요?${warning}`)) return false;
+  proj.stages=proj.stages.filter(k=>k!==key);
+  if(isRecord(proj.stagePages)) delete proj.stagePages[key];
+  if(isRecord(proj.deadlines)) delete proj.deadlines[key];
+  if(isRecord(proj.singleStatus)) delete proj.singleStatus[key];
+  delete expandedStages[key];
+  stageDeleteMode=null;
+  syncProjectPageTotal(proj);
+  return true;
+}
 function addStageToProject(proj,key,initialPages=0){
   if(proj.stages.includes(key)) return false;
   proj.stages.push(key);
@@ -707,7 +870,7 @@ function makePages(n,stages=LEGACY_STAGES){ return Array.from({length:n},(_,i)=>
 function defaultState(){
   const pages=makePages(38);
   const stagePages=Object.fromEntries(LEGACY_STAGES.map(k=>[k,makeStagePages(38)]));
-  return {version:5,stageDefs:DEFAULT_STAGE_DEFS.map(d=>({...d})),archivedStageDefs:[],projects:[{id:uid(),name:'삽화 프로젝트',totalPages:38,stages:[...LEGACY_STAGES],pages,stagePages,singleStatus:{},deadlines:{},completed:false}],holidayOverrides:{}};
+  return {version:5,stageDefs:DEFAULT_STAGE_DEFS.map(d=>({...d})),archivedStageDefs:[],projects:[{id:uid(),name:'삽화 프로젝트',totalPages:38,stages:[...LEGACY_STAGES],pages,stagePages,singleStatus:{},deadlines:{},completed:false,completedDate:null,settled:false,settledDate:null}],holidayOverrides:{}};
 }
 function normalizeDefs(defs){
   if(!Array.isArray(defs)) throw new Error('작업 단계 목록이 올바르지 않아요');
@@ -786,7 +949,7 @@ function upgradeToV5(input){
     let id=typeof proj.id==='string' && safeKey(proj.id)?proj.id:uid();
     if(ids.has(id)) id=uid(); ids.add(id);
     const maxPages=Math.max(pages.length,...Object.values(normalizedStagePages).map(list=>Array.isArray(list)?list.length:0));
-    const out={...proj,id,stages,pages,stagePages:normalizedStagePages,totalPages:maxPages,singleStatus,deadlines,completed:!!proj.completed};
+    const out={...proj,id,stages,pages,stagePages:normalizedStagePages,totalPages:maxPages,singleStatus,deadlines,completed:!!proj.completed,completedDate:validDate(proj.completedDate)?proj.completedDate:null,settled:!!proj.settled,settledDate:validDate(proj.settledDate)?proj.settledDate:null};
     delete out.finalStage; return out;
   });
   const holidayOverrides={};
@@ -897,8 +1060,10 @@ function renderTabs(){
   const wrap=$('tabsWrap');wrap.replaceChildren();
   state.projects.forEach(proj=>{
     const tab=document.createElement('button');tab.type='button';
-    tab.className='tab'+(proj.id===activeProjectId?' active':'')+(proj.completed?' completed':'');
-    tab.textContent=(proj.completed?'✓ ':'')+proj.name;tab.setAttribute('aria-pressed',String(proj.id===activeProjectId));
+    tab.className='tab'+(proj.id===activeProjectId?' active':'')+(proj.completed?' completed':'')+(proj.completed&&!proj.settled?' payment-pending':'')+(proj.settled?' settled':'');
+    tab.textContent=(proj.completed?'✓ ':'')+(proj.settled?'₩ ':'')+proj.name;
+    tab.title=proj.completed?(proj.settled?'작업 완료 · 정산 완료':'작업 완료 · 정산 대기'):'작업 진행 중';
+    tab.setAttribute('aria-pressed',String(proj.id===activeProjectId));
     tab.onclick=()=>{activeProjectId=proj.id;render();};wrap.append(tab);
   });
   const add=document.createElement('button');add.className='tab add-tab';add.textContent='+ 새 프로젝트';add.onclick=openSettings;wrap.append(add);
@@ -917,7 +1082,7 @@ function renderMain(){
   if(stages.length && !stages.some(k=>own(expandedStages,k))) expandedStages[stages[0]]=true;
   area.innerHTML=`
     ${singles.length?`<section class="sheet" id="singleSheet"><div class="sheet-title"><h2>1회 작업</h2><div class="progress">완료 <b>${singleDone}/${singles.length}</b></div></div>
-      ${singles.map(k=>{const v=getSingle(proj,k);return `<div class="onetime-row" data-stage="${k}"><span class="stage-dot" style="background:${stageColor(k)}"></span><div class="one-info"><div class="one-title">${esc(stageLabel(k))}</div><button class="one-date" title="날짜를 눌러 일정을 배정하거나 변경하세요">${esc(shortDate(v.date))}</button></div><span class="one-status">${v.done?'완료':'진행 전'}</span>${deadlineControlHtml(proj,k)}<button class="switch${v.done?' on':''}" role="switch" aria-checked="${v.done}" aria-label="${esc(stageLabel(k))} 완료" style="${v.done?'background:'+stageColor(k):''}"></button></div>`;}).join('')}</section>`:''}
+      ${singles.map(k=>{const v=getSingle(proj,k);return `<div class="onetime-row" data-stage="${k}"><span class="stage-dot" style="background:${stageColor(k)}"></span><div class="one-info"><div class="one-title">${esc(stageLabel(k))}</div><button class="one-date" title="날짜를 눌러 일정을 배정하거나 변경하세요">${esc(shortDate(v.date))}</button></div><span class="one-status">${v.done?'완료':'진행 전'}</span>${deadlineControlHtml(proj,k)}<button type="button" class="stage-delete-toggle one-delete-btn" data-delete-single="${k}" aria-label="${esc(stageLabel(k))} 삭제" title="이 프로젝트에서 1회 작업 삭제">🗑</button><button class="switch${v.done?' on':''}" role="switch" aria-checked="${v.done}" aria-label="${esc(stageLabel(k))} 완료" style="${v.done?'background:'+stageColor(k):''}"></button></div>`;}).join('')}</section>`:''}
     <section class="sheet" id="pageSheet">
       <div class="sheet-title"><h2>페이지 체크리스트</h2><div class="sheet-title-tools"><div class="progress mono">배정 <b>${assignedCount}/${totalPageTasks}</b> &nbsp;·&nbsp; 완료 <span class="done-badge">${doneCount}/${totalPageTasks}</span></div><button class="small-btn add-project-stage-btn" id="toggleProjectStageAdd">＋ 작업 단계</button></div></div>
       <div class="project-stage-add" id="projectStageAdd" hidden>
@@ -926,8 +1091,8 @@ function renderMain(){
         <div class="stage-add-pages"><label for="projectStageInitialPages">초기 페이지</label><input type="number" id="projectStageInitialPages" min="0" max="500" step="1" value="${suggestedPages}"></div>
         <button class="small-btn" id="confirmProjectStageAdd">추가</button>
       </div>
-      ${stages.length?stages.map(k=>{const list=stagePageList(proj,k);return `<div class="accordion${expandedStages[k]?' open':''}" data-stage="${k}"><div class="accordion-header"><button class="accordion-toggle" aria-expanded="${!!expandedStages[k]}" title="클릭: 펼치기 · 길게 누르고 끌기: 순서 변경"><span class="htitle"><span class="drag-grip" aria-hidden="true">↕</span><span class="stage-swatch" style="background:${stageColor(k)}"></span>${esc(stageLabel(k))}<span class="hcount">완료 ${list.filter(p=>p.done).length}/${list.length} · ${list.length}p</span></span><span class="accordion-chevron">▾</span></button>${deadlineControlHtml(proj,k)}</div><div class="accordion-body"><div class="page-grid" id="grid-${k}" style="--accent:${stageColor(k)}"></div></div></div>`;}).join(''):'<p class="muted">아직 페이지별 작업 단계가 없어요. 위의 + 작업 단계에서 추가할 수 있어요.</p>'}
-      <div class="legend"><span class="stage-order-hint">↕ 단계 제목을 길게 누르고 위아래로 끌면 순서를 바꿀 수 있어요</span><span>각 단계의 맨 끝 ＋는 그 단계에만 페이지를 1개 추가해요</span><span>페이지 번호를 누르면 완료 표시가 바뀌어요</span><span>오른쪽 위 숫자: 난이도 1=0.5점 · 2=1점 · 3=2점</span><span>왼쪽 위 점은 일정 배정됨</span></div>
+      ${stages.length?stages.map(k=>{const list=stagePageList(proj,k),deleteMode=stageDeleteMode===proj.id+':'+k;return `<div class="accordion${expandedStages[k]?' open':''}${deleteMode?' delete-mode':''}" data-stage="${k}"><div class="accordion-header"><button class="accordion-toggle" aria-expanded="${!!expandedStages[k]}" title="클릭: 펼치기 · 길게 누르고 끌기: 순서 변경"><span class="htitle"><span class="drag-grip" aria-hidden="true">↕</span><span class="stage-swatch" style="background:${stageColor(k)}"></span>${esc(stageLabel(k))}<span class="hcount">완료 ${list.filter(p=>p.done).length}/${list.length} · ${list.length}p</span></span><span class="accordion-chevron">▾</span></button>${deadlineControlHtml(proj,k)}<button type="button" class="stage-delete-toggle${deleteMode?' on':''}" data-delete-stage="${k}" aria-label="${esc(stageLabel(k))} 삭제 메뉴" aria-pressed="${deleteMode}" title="페이지/단계 삭제">🗑</button></div><div class="accordion-body">${deleteMode?`<div class="stage-delete-panel"><span>삭제할 페이지의 ×를 누르거나 단계 전체를 삭제할 수 있어요.</span><button type="button" class="small-btn delete-whole-stage" data-delete-whole="${k}">🗑 ${esc(stageLabel(k))} 단계 삭제</button></div>`:''}<div class="page-grid" id="grid-${k}" style="--accent:${stageColor(k)};--accent-soft:${stageSoft(k)}"></div></div></div>`;}).join(''):'<p class="muted">아직 페이지별 작업 단계가 없어요. 위의 + 작업 단계에서 추가할 수 있어요.</p>'}
+      <div class="legend"><span class="stage-order-hint">↕ 단계 제목을 길게 누르고 위아래로 끌면 순서를 바꿀 수 있어요</span><span>마감일 옆 🗑를 누르면 개별 페이지 삭제 또는 단계 전체 삭제가 가능해요</span><span>페이지 번호를 누르면 완료 표시가 바뀌어요</span><span>오른쪽 위 숫자: 난이도 1=0.5점 · 2=1점 · 3=2점</span><span>왼쪽 위 점은 일정 배정됨</span></div>
     </section>
     <div class="workload-legend"><span><i class="wl-bar light"></i>여유 (1~2점)</span><span><i class="wl-bar mid"></i>적정 (3~4점)</span><span><i class="wl-bar heavy"></i>과다 (5점 이상)</span><span>전체 진행 프로젝트 합산 · 페이지 난이도 1=0.5점, 2=1점, 3=2점 · 1회 작업 1점</span></div>
     <section class="sheet" id="calendarSheet"></section>`;
@@ -940,11 +1105,30 @@ function renderMain(){
       if(dt) openModal(dt,k);
       else {$('calendarSheet').scrollIntoView({behavior:'smooth',block:'start'});showToast('달력에서 작업할 날짜를 선택해주세요');}
     };
+    row.querySelector('.one-delete-btn').onclick=e=>{
+      e.stopPropagation();
+      if(!editable())return;
+      if(deleteStageFromProject(proj,k)){scheduleSave();renderMain();showToast(`${stageLabel(k)} 1회 작업을 삭제했어요`);}
+    };
   });
   stages.forEach(k=>{
     renderStageGrid(proj,k);
     const toggle=area.querySelector(`.accordion[data-stage="${k}"] .accordion-toggle`);
     toggle.onclick=()=>{if(toggle.dataset.suppressClick==='1'){delete toggle.dataset.suppressClick;return;}expandedStages[k]=!expandedStages[k];renderMain();};
+  });
+  area.querySelectorAll('.stage-delete-toggle[data-delete-stage]').forEach(btn=>btn.onclick=e=>{
+    e.stopPropagation();
+    if(!editable())return;
+    const k=btn.dataset.deleteStage,key=proj.id+':'+k;
+    stageDeleteMode=stageDeleteMode===key?null:key;
+    if(stageDeleteMode) expandedStages[k]=true;
+    renderMain();
+  });
+  area.querySelectorAll('.delete-whole-stage').forEach(btn=>btn.onclick=e=>{
+    e.stopPropagation();
+    if(!editable())return;
+    const k=btn.dataset.deleteWhole;
+    if(deleteStageFromProject(proj,k)){scheduleSave();renderMain();showToast(`${stageLabel(k)} 단계를 프로젝트에서 삭제했어요`);}
   });
 
   const addPanel=$('projectStageAdd');
@@ -970,19 +1154,23 @@ function renderMain(){
   renderCalendarNav(proj);
 }
 function renderStageGrid(proj,k){
-  const grid=$('grid-'+k),list=stagePageList(proj,k);
+  const grid=$('grid-'+k),list=stagePageList(proj,k),deleteMode=stageDeleteMode===proj.id+':'+k;
   list.forEach(p=>{
-    const difficulty=pageDifficulty(p);
+    const difficulty=pageDifficulty(p),deletedNum=p.num;
     const cell=document.createElement('div');
-    cell.className='page-cell diff-'+difficulty+(p.date?' has-date':'')+(p.done?' on':'');
-    cell.innerHTML=`<span class="num mono">${p.num}</span><button class="check-hit" aria-label="${p.num}페이지 ${esc(stageLabel(k))} 완료" aria-pressed="${!!p.done}" title="${p.date?shortDate(p.date):'일정 미배정'}"></button><button class="mini-btn diff-btn diff-${difficulty}" aria-label="${p.num}페이지 ${difficultyText(difficulty)}" title="${difficultyText(difficulty)} · 누르면 변경">${difficulty}</button>`;
-    cell.querySelector('.check-hit').onclick=()=>{if(!editable()) return;p.done=!p.done;scheduleSave();renderMain();};
-    cell.querySelector('.diff-btn').onclick=()=>{if(!editable()) return;const next=difficulty===3?1:difficulty+1;p.difficulty=next;p.spread=next===3;scheduleSave();renderMain();};
+    cell.className='page-cell diff-'+difficulty+(p.date?' has-date':'')+(p.done?' on':'')+(deleteMode?' delete-target':'');
+    cell.innerHTML=`<span class="num mono">${p.num}</span><button class="check-hit" aria-label="${p.num}페이지 ${esc(stageLabel(k))} 완료" aria-pressed="${!!p.done}" title="${p.date?shortDate(p.date):'일정 미배정'}"></button><button class="mini-btn diff-btn diff-${difficulty}" aria-label="${p.num}페이지 ${difficultyText(difficulty)}" title="${difficultyText(difficulty)} · 누르면 변경">${difficulty}</button>${deleteMode?`<button class="mini-btn delete-page-btn" aria-label="${p.num}페이지 삭제" title="이 단계에서 이 페이지 삭제">×</button>`:''}`;
+    cell.querySelector('.check-hit').onclick=()=>{if(deleteMode)return;if(!editable()) return;p.done=!p.done;scheduleSave();renderMain();};
+    cell.querySelector('.diff-btn').onclick=()=>{if(deleteMode)return;if(!editable()) return;const next=difficulty===3?1:difficulty+1;p.difficulty=next;p.spread=next===3;scheduleSave();renderMain();};
+    const del=cell.querySelector('.delete-page-btn');
+    if(del) del.onclick=e=>{e.stopPropagation();if(!editable())return;if(deleteStagePage(proj,k,p)){scheduleSave();renderMain();showToast(`${stageLabel(k)}에서 ${deletedNum}페이지를 삭제했어요`);}};
     grid.append(cell);
   });
-  const add=document.createElement('button');add.type='button';add.className='page-cell add-page-cell';add.setAttribute('aria-label',`${stageLabel(k)} 페이지 추가`);add.title=`${stageLabel(k)}에만 페이지 추가`;add.textContent='＋';
-  add.onclick=()=>{if(!editable())return;const num=addStagePage(proj,k);scheduleSave();renderMain();showToast(`${stageLabel(k)}에 ${num}페이지를 추가했어요`);};
-  grid.append(add);
+  if(!deleteMode){
+    const add=document.createElement('button');add.type='button';add.className='page-cell add-page-cell';add.setAttribute('aria-label',`${stageLabel(k)} 페이지 추가`);add.title=`${stageLabel(k)}에만 페이지 추가`;add.textContent='＋';
+    add.onclick=()=>{if(!editable())return;const num=addStagePage(proj,k);scheduleSave();renderMain();showToast(`${stageLabel(k)}에 ${num}페이지를 추가했어요`);};
+    grid.append(add);
+  }
 }
 function entriesOnDate(proj,key){
   const entries=[];
@@ -997,22 +1185,22 @@ function deadlineEntriesOnDate(proj,key){
 }
 function deadlineChipHtml(item,projName='',isOther=false){
   const k=item.stage,prefix=projName?Array.from(projName).slice(0,2).join('')+' ':'';
-  const label=prefix+'마감 '+stageAbbr(k);
+  const label='◆ '+prefix+'마감 '+stageAbbr(k);
   const title=`${projName?projName+' · ':''}${stageLabel(k)} · 단계 마감일`;
-  return `<span class="chip deadline-chip${isOther?' chip-other-proj':''}" style="${stageStyle(k)}" title="${esc(title)}">${esc(label)}</span>`;
+  return `<span class="chip deadline-chip${isOther?' chip-other-proj':''}" style="background:${stageColor(k)};border-color:${stageColor(k)};color:#fff" title="${esc(title)}">${esc(label)}</span>`;
 }
 function dayWorkload(key){
   let score=0,count=0,pageCount=0,singleCount=0;
   state.projects.filter(p=>!p.completed).forEach(proj=>entriesOnDate(proj,key).forEach(item=>{count++;score+=item.single?1:difficultyScore(item.difficulty);if(item.single) singleCount++;else pageCount++;}));
   return {score,count,pageCount,singleCount,level:score>=5?'heavy':score>=3?'mid':score>0?'light':'none'};
 }
-function otherProjectsOnDate(key,excludeId){return state.projects.filter(p=>!p.completed&&p.id!==excludeId).map(p=>({name:p.name,entries:entriesOnDate(p,key)})).filter(p=>p.entries.length);}
+function otherProjectsOnDate(key,excludeId){return state.projects.filter(p=>!p.completed&&p.id!==excludeId).map(p=>({id:p.id,name:p.name,entries:entriesOnDate(p,key)})).filter(p=>p.entries.length);}
 function chipHtml(item,projName='',isOther=false){
   const k=item.stage,prefix=projName?Array.from(projName).slice(0,2).join('')+' ':'';
   const difficulty=item.single?null:(Number(item.difficulty)||2);
   const label=prefix+(item.single?stageAbbr(k):`${item.num}${stageAbbr(k)}·${difficulty}`)+(item.done?'✓':'');
   const title=`${projName?projName+' · ':''}${stageLabel(k)} · ${item.single?'프로젝트 1회':item.num+'페이지 · '+difficultyText(difficulty)}${item.done?' · 완료':''}`;
-  return `<span class="chip${difficulty?' diff-'+difficulty:''}${isOther?' chip-other-proj':''}" style="${stageStyle(k)}" title="${esc(title)}">${esc(label)}</span>`;
+  return `<span class="chip${difficulty?' diff-'+difficulty:''}${item.done?' task-done':''}${isOther?' chip-other-proj':''}" style="${stageStyle(k)}" title="${esc(title)}">${esc(label)}</span>`;
 }
 function shiftMonth(delta){const dt=new Date(viewYear,viewMonth+delta,1);viewYear=dt.getFullYear();viewMonth=dt.getMonth();}
 function renderCalendarNav(proj){
@@ -1027,9 +1215,11 @@ function renderCalendarNav(proj){
     const key=dateKey(viewYear,viewMonth,day),name=holidayName(key),dow=new Date(viewYear,viewMonth,day).getDay();
     const projects=calendarViewMode==='all'?state.projects.filter(p=>!p.completed):[proj];
     const deadlineCount=projects.reduce((n,p)=>n+deadlineEntriesOnDate(p,key).length,0);
+    const visibleEntries=projects.flatMap(p=>entriesOnDate(p,key));
+    const planDone=visibleEntries.length>0&&visibleEntries.every(item=>item.done);
     const chips=projects.map(p=>deadlineEntriesOnDate(p,key).map(item=>deadlineChipHtml(item,calendarViewMode==='all'?p.name:'',p.id!==proj.id)).join('')+entriesOnDate(p,key).map(item=>chipHtml(item,calendarViewMode==='all'?p.name:'',p.id!==proj.id)).join('')).join('');
     const load=dayWorkload(key);
-    html+=`<button class="cal-day${name?' holiday':''}${load.level!=='none'?' load-'+load.level:''}${dow===0?' sunday':dow===6?' saturday':''}${today===key?' today':''}" data-key="${key}" data-holiday="${esc(name)}" aria-label="${viewMonth+1}월 ${day}일${name?' '+esc(name):''}, 작업 ${load.count}건 ${load.score}점${deadlineCount?', 마감 '+deadlineCount+'건':''}"><span class="d mono">${day}</span><span class="chips">${chips}</span>${load.score?`<span class="load-badge ${load.level}" title="${load.count}건 · 업무량 ${load.score}점">${load.score}점</span>`:''}</button>`;
+    html+=`<button class="cal-day${name?' holiday':''}${load.level!=='none'?' load-'+load.level:''}${planDone?' plan-done':''}${dow===0?' sunday':dow===6?' saturday':''}${today===key?' today':''}" data-key="${key}" data-holiday="${esc(name)}" aria-label="${viewMonth+1}월 ${day}일${name?' '+esc(name):''}, 작업 ${load.count}건 ${load.score}점${planDone?', 표시된 작업 모두 완료':''}${deadlineCount?', 마감 '+deadlineCount+'건':''}"><span class="d mono">${day}</span><span class="chips">${chips}</span>${load.score?`<span class="load-badge ${load.level}" title="${load.count}건 · 업무량 ${load.score}점">${load.score}점</span>`:''}</button>`;
   }
   const visibleKeys=calendarViewMode==='all'?state.stageDefs.filter(d=>state.projects.some(p=>!p.completed&&p.stages.includes(d.key))).map(d=>d.key):projectStages(proj);
   html+='</div><div class="legend">'+visibleKeys.map(k=>`<span><i class="stage-dot" style="background:${stageColor(k)}"></i>${esc(stageLabel(k))}${isPerPage(k)?'':' (1회)'}</span>`).join('')+'<span><i class="deadline-legend-mark">◆</i>단계 마감일</span></div>';
@@ -1054,7 +1244,11 @@ function openModal(key,preferredStage){
   $('modalDow').textContent=`${['일','월','화','수','목','금','토'][new Date(y,m-1,d).getDay()]}요일 · ${proj.name}${KR_HOLIDAYS[key]?' · '+KR_HOLIDAYS[key]:''}`;
   updateHolidayControl();
   const others=otherProjectsOnDate(key,proj.id),load=dayWorkload(key);
-  $('otherProjectsBlock').innerHTML=others.length?`<div class="field"><label>다른 프로젝트 작업 · 전체 ${load.count}건 / ${load.score}점</label>${others.map(o=>`<div class="muted"><b>${esc(o.name)}</b> ${o.entries.map(item=>chipHtml(item)).join(' ')}</div>`).join('')}</div>`:'';
+  $('otherProjectsBlock').innerHTML=others.length?`<div class="field"><label>다른 프로젝트 작업 · 전체 ${load.count}건 / ${load.score}점</label>${others.map(o=>`<div class="other-project-entry"><button type="button" class="project-jump" data-project="${esc(o.id)}"><span>${esc(o.name)}</span><span class="jump-arrow">이동 ›</span></button><div class="muted">${o.entries.map(item=>chipHtml(item)).join(' ')}</div></div>`).join('')}</div>`:'';
+  $('otherProjectsBlock').querySelectorAll('.project-jump').forEach(btn=>btn.onclick=()=>{
+    const target=state.projects.find(p=>p.id===btn.dataset.project);if(!target)return;
+    activeProjectId=target.id;render();openModal(key);showToast(`${target.name} 프로젝트로 이동했어요`);
+  });
   renderModalStageTabs(proj);renderPickArea(proj);showOverlay('overlay');
 }
 function updateHolidayControl(){
@@ -1082,14 +1276,23 @@ function renderPickArea(proj){
   const picked=modalDrafts.get(k);
   const stagePages=stagePageList(proj,k);
   stagePages.forEach(p=>{
-    const elsewhere=p.date && p.date!==currentModalDate,difficulty=pageDifficulty(p);
-    const cell=document.createElement('button');cell.className='pick-cell diff-'+difficulty+(picked.has(p.num)?' mine':'')+(elsewhere?' elsewhere':'');
-    cell.textContent=p.num+'·'+difficulty;cell.disabled=!!elsewhere;cell.dataset.page=String(p.num);
-    cell.setAttribute('aria-pressed',String(picked.has(p.num)));cell.setAttribute('aria-label',`${p.num}페이지${elsewhere?' · '+shortDate(p.date)+' 배정됨':''}`);
-    if(elsewhere) cell.title=shortDate(p.date)+'에 배정됨. 기존 날짜에서 해제 후 옮길 수 있어요.';
-    cell.onclick=()=>{if(picked.has(p.num)) picked.delete(p.num);else picked.add(p.num);cell.classList.toggle('mine',picked.has(p.num));cell.setAttribute('aria-pressed',String(picked.has(p.num)));};grid.append(cell);
+    const elsewhere=p.date && p.date!==currentModalDate,difficulty=pageDifficulty(p),completed=!!p.done;
+    const cell=document.createElement('button');cell.className='pick-cell diff-'+difficulty+(picked.has(p.num)?' mine':'')+(elsewhere?' elsewhere':'')+(completed?' completed-page':'');
+    cell.dataset.page=String(p.num);
+    if(completed) cell.innerHTML=`<span>${p.num}</span><span class="done-label">완료</span>`;
+    else cell.textContent=p.num+'·'+difficulty;
+    cell.disabled=completed||!!elsewhere;
+    cell.setAttribute('aria-pressed',String(picked.has(p.num)));
+    cell.setAttribute('aria-label',`${p.num}페이지${completed?' · 완료되어 일정 변경 불가':elsewhere?' · '+shortDate(p.date)+' 배정됨':''}`);
+    if(completed) cell.title='이미 완료된 페이지라 일정에 추가하거나 변경할 수 없어요.';
+    else if(elsewhere) cell.title=shortDate(p.date)+'에 배정됨. 기존 날짜에서 해제 후 옮길 수 있어요.';
+    if(!completed) cell.onclick=()=>{if(picked.has(p.num)) picked.delete(p.num);else picked.add(p.num);cell.classList.toggle('mine',picked.has(p.num));cell.setAttribute('aria-pressed',String(picked.has(p.num)));};
+    grid.append(cell);
   });
-  if(stagePages.some(p=>p.date&&p.date!==currentModalDate)) {const hint=document.createElement('p');hint.className='muted';hint.textContent='흐린 페이지는 다른 날짜에 배정되어 있어요. 기존 날짜에서 해제 후 옮길 수 있어요.';area.append(hint);}
+  const hints=[];
+  if(stagePages.some(p=>p.done)) hints.push('진한 칸은 이미 완료된 페이지라 일정 선택이 잠겨 있어요.');
+  if(stagePages.some(p=>!p.done&&p.date&&p.date!==currentModalDate)) hints.push('흐린 페이지는 다른 날짜에 배정되어 있어요. 기존 날짜에서 해제 후 옮길 수 있어요.');
+  if(hints.length){const hint=document.createElement('p');hint.className='muted';hint.textContent=hints.join(' ');area.append(hint);}
 }
 function closeModal(){if(dateSaving) return;hideOverlay('overlay');currentModalDate=null;modalDrafts.clear();}
 $('holidaySwitch').onclick=()=>{modalHoliday=!modalHoliday;modalHolidayOverride=modalHoliday;updateHolidayControl();};
@@ -1115,8 +1318,18 @@ function renderProjList(){
     const ps=pageStages(proj),ss=singleStages(proj);
     const pageTotal=ps.reduce((n,k)=>n+stagePageList(proj,k).length,0),pageDone=ps.reduce((n,k)=>n+stagePageList(proj,k).filter(p=>p.done).length,0);
     const summary=[ps.length?`페이지 작업 ${pageDone}/${pageTotal} 완료`:'',ss.length?`1회 작업 ${ss.filter(k=>getSingle(proj,k).done).length}/${ss.length} 완료`:''].filter(Boolean).join(' · ');
-    row.innerHTML=`<div><div class="name">${esc(proj.name)}</div><div class="meta">${summary || '선택된 단계 없음'}</div><div class="meta">${projectStages(proj).map(k=>esc(stageLabel(k))).join(' · ')}</div></div><div class="actions"><button class="icon-btn complete-btn${proj.completed?' on':''}" aria-label="${esc(proj.name)} 프로젝트 완료" aria-pressed="${proj.completed}" title="프로젝트 완료 표시">✓</button><button class="icon-btn danger del-btn" aria-label="${esc(proj.name)} 삭제" title="삭제">✕</button></div>`;
-    row.querySelector('.complete-btn').onclick=async()=>{if(!editable())return;proj.completed=!proj.completed;renderProjList();render();await persistNow();};
+    const workflow=[proj.completed?`작업 완료${proj.completedDate?' '+compactDate(proj.completedDate):''}`:'작업 진행 중',proj.settled?`정산 완료${proj.settledDate?' '+compactDate(proj.settledDate):''}`:(proj.completed?'정산 대기':'정산 전')].join(' · ');
+    row.innerHTML=`<div class="project-row-main"><button type="button" class="project-drag-handle" aria-label="${esc(proj.name)} 순서 변경" title="길게 누르고 드래그">↕</button><div class="project-copy"><div class="name">${esc(proj.name)}</div><div class="meta">${summary || '선택된 단계 없음'}</div><div class="meta">${projectStages(proj).map(k=>esc(stageLabel(k))).join(' · ')}</div><div class="meta">${workflow}</div></div></div><div class="actions"><button class="status-btn complete-btn${proj.completed?' on':''}" aria-label="${esc(proj.name)} 작업 완료" aria-pressed="${proj.completed}" title="작업 완료 여부">✓ 작업</button><button class="status-btn settle-btn${proj.settled?' on':proj.completed?' pending':''}" aria-label="${esc(proj.name)} 정산 완료" aria-pressed="${proj.settled}" title="입금/정산 완료 여부">₩ 정산</button><button class="icon-btn danger del-btn" aria-label="${esc(proj.name)} 삭제" title="삭제">✕</button></div>`;
+    row.querySelector('.complete-btn').onclick=async()=>{
+      if(!editable())return;
+      proj.completed=!proj.completed;proj.completedDate=proj.completed?(proj.completedDate||todayKey()):null;
+      renderProjList();render();await persistNow();showToast(proj.completed?'작업 완료로 표시했어요':'작업 완료 표시를 해제했어요');
+    };
+    row.querySelector('.settle-btn').onclick=async()=>{
+      if(!editable())return;
+      proj.settled=!proj.settled;proj.settledDate=proj.settled?(proj.settledDate||todayKey()):null;
+      renderProjList();renderTabs();await persistNow();showToast(proj.settled?'정산 완료로 표시했어요':'정산 완료 표시를 해제했어요');
+    };
     row.querySelector('.del-btn').onclick=()=>{
       if(!editable())return;
       const actions=row.querySelector('.actions');
@@ -1129,6 +1342,7 @@ function renderProjList(){
       };
     };list.append(row);
   });
+  bindProjectReorder(list);
 }
 function updatePageRequirement(){
   const required=state.stageDefs.some(d=>d.perPage&&newProjStages.has(d.key));
@@ -1186,7 +1400,7 @@ $('addProjBtn').onclick=async()=>{
   if(perPage.length&&(!Number.isInteger(totalPages)||totalPages<1||totalPages>500)){showToast('페이지 수는 1~500 사이의 정수로 입력해주세요');return;}
   const singleStatus=Object.fromEntries(stages.filter(k=>!isPerPage(k)).map(k=>[k,{done:false,date:null}]));
   const pages=makePages(totalPages,perPage),stagePages=Object.fromEntries(perPage.map(k=>[k,makeStagePages(totalPages)]));
-  const proj={id:uid(),name,totalPages,stages,pages,stagePages,singleStatus,deadlines:{},completed:false};
+  const proj={id:uid(),name,totalPages,stages,pages,stagePages,singleStatus,deadlines:{},completed:false,completedDate:null,settled:false,settledDate:null};
   state.projects.push(proj);activeProjectId=proj.id;$('newProjName').value='';$('newProjPages').value='';
   renderProjList();render();if(await persistNow())showToast('프로젝트를 추가했어요');
 };
