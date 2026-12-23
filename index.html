@@ -198,6 +198,16 @@
   .chip.done{ background:var(--success); color:#fff; }
   .chip.other{ background:var(--surface); border:1px solid var(--border); color:var(--ink-soft); }
 
+  /* Calendar drag and drop */
+  .chip.draggable-task{cursor:grab;user-select:none;-webkit-user-select:none;}
+  .chip.draggable-task:active{cursor:grabbing;}
+  .chip.dragging-task{opacity:.35;}
+  .cal-day.drag-over{
+    border-color:var(--brand)!important;
+    box-shadow:inset 0 0 0 2px var(--brand),0 2px 8px rgba(0,0,0,.06)!important;
+    background-color:var(--brand-soft)!important;
+  }
+
   .cal-day{ border-left-width:3px; }
   .cal-day.load-light{ border-left-color:var(--success); }
   .cal-day.load-mid{ border-left-color:var(--warning); }
@@ -651,6 +661,7 @@ function hashColor(key){
 }
 let state=null, activeProjectId=null, saveBlocked=false, ready=false;
 let expandedStages={}, calendarViewMode='active', stageDeleteMode=null;
+let calendarDragState=null, calendarDropSuppressUntil=0;
 let viewYear=new Date().getFullYear(), viewMonth=new Date().getMonth();
 let newProjStages=new Set(['sketch','line']);
 function stageDef(key){ return state.stageDefs.find(d=>d.key===key); }
@@ -1195,12 +1206,29 @@ function dayWorkload(key){
   return {score,count,pageCount,singleCount,level:score>=5?'heavy':score>=3?'mid':score>0?'light':'none'};
 }
 function otherProjectsOnDate(key,excludeId){return state.projects.filter(p=>!p.completed&&p.id!==excludeId).map(p=>({id:p.id,name:p.name,entries:entriesOnDate(p,key)})).filter(p=>p.entries.length);}
-function chipHtml(item,projName='',isOther=false){
+function moveCalendarEntry(payload,targetDate){
+  if(!payload||!validDate(targetDate)) return false;
+  const proj=state.projects.find(p=>p.id===payload.projectId);
+  if(!proj||proj.completed||!projectStages(proj).includes(payload.stage)) return false;
+  if(payload.single){
+    const v=getSingle(proj,payload.stage);
+    if(v.done) return false;
+    proj.singleStatus[payload.stage]={...v,date:targetDate};
+    return true;
+  }
+  const page=stagePageList(proj,payload.stage).find(p=>p.num===Number(payload.num));
+  if(!page||page.done) return false;
+  page.date=targetDate;
+  return true;
+}
+function chipHtml(item,projName='',isOther=false,projectId='',sourceDate=''){
   const k=item.stage,prefix=projName?Array.from(projName).slice(0,2).join('')+' ':'';
   const difficulty=item.single?null:(Number(item.difficulty)||2);
   const label=prefix+(item.single?stageAbbr(k):`${item.num}${stageAbbr(k)}·${difficulty}`)+(item.done?'✓':'');
-  const title=`${projName?projName+' · ':''}${stageLabel(k)} · ${item.single?'프로젝트 1회':item.num+'페이지 · '+difficultyText(difficulty)}${item.done?' · 완료':''}`;
-  return `<span class="chip${difficulty?' diff-'+difficulty:''}${item.done?' task-done':''}${isOther?' chip-other-proj':''}" style="${stageStyle(k)}" title="${esc(title)}">${esc(label)}</span>`;
+  const canDrag=!!projectId&&!item.done;
+  const title=`${projName?projName+' · ':''}${stageLabel(k)} · ${item.single?'프로젝트 1회':item.num+'페이지 · '+difficultyText(difficulty)}${item.done?' · 완료':' · 드래그해서 날짜 이동'}`;
+  const dragAttrs=canDrag?` draggable="true" data-drag-project="${esc(projectId)}" data-drag-stage="${esc(k)}" data-drag-page="${item.single?'':item.num}" data-drag-single="${item.single?'1':'0'}" data-drag-source="${esc(sourceDate)}"`:'';
+  return `<span class="chip${difficulty?' diff-'+difficulty:''}${item.done?' task-done':''}${isOther?' chip-other-proj':''}${canDrag?' draggable-task':''}"${dragAttrs} style="${stageStyle(k)}" title="${esc(title)}">${esc(label)}</span>`;
 }
 function shiftMonth(delta){const dt=new Date(viewYear,viewMonth+delta,1);viewYear=dt.getFullYear();viewMonth=dt.getMonth();}
 function renderCalendarNav(proj){
@@ -1217,16 +1245,71 @@ function renderCalendarNav(proj){
     const deadlineCount=projects.reduce((n,p)=>n+deadlineEntriesOnDate(p,key).length,0);
     const visibleEntries=projects.flatMap(p=>entriesOnDate(p,key));
     const planDone=visibleEntries.length>0&&visibleEntries.every(item=>item.done);
-    const chips=projects.map(p=>deadlineEntriesOnDate(p,key).map(item=>deadlineChipHtml(item,calendarViewMode==='all'?p.name:'',p.id!==proj.id)).join('')+entriesOnDate(p,key).map(item=>chipHtml(item,calendarViewMode==='all'?p.name:'',p.id!==proj.id)).join('')).join('');
+    const chips=projects.map(p=>deadlineEntriesOnDate(p,key).map(item=>deadlineChipHtml(item,calendarViewMode==='all'?p.name:'',p.id!==proj.id)).join('')+entriesOnDate(p,key).map(item=>chipHtml(item,calendarViewMode==='all'?p.name:'',p.id!==proj.id,p.id,key)).join('')).join('');
     const load=dayWorkload(key);
     html+=`<button class="cal-day${name?' holiday':''}${load.level!=='none'?' load-'+load.level:''}${planDone?' plan-done':''}${dow===0?' sunday':dow===6?' saturday':''}${today===key?' today':''}" data-key="${key}" data-holiday="${esc(name)}" aria-label="${viewMonth+1}월 ${day}일${name?' '+esc(name):''}, 작업 ${load.count}건 ${load.score}점${planDone?', 표시된 작업 모두 완료':''}${deadlineCount?', 마감 '+deadlineCount+'건':''}"><span class="d mono">${day}</span><span class="chips">${chips}</span>${load.score?`<span class="load-badge ${load.level}" title="${load.count}건 · 업무량 ${load.score}점">${load.score}점</span>`:''}</button>`;
   }
   const visibleKeys=calendarViewMode==='all'?state.stageDefs.filter(d=>state.projects.some(p=>!p.completed&&p.stages.includes(d.key))).map(d=>d.key):projectStages(proj);
   html+='</div><div class="legend">'+visibleKeys.map(k=>`<span><i class="stage-dot" style="background:${stageColor(k)}"></i>${esc(stageLabel(k))}${isPerPage(k)?'':' (1회)'}</span>`).join('')+'<span><i class="deadline-legend-mark">◆</i>단계 마감일</span></div>';
+  html+='<p class="muted" style="margin-bottom:0">완료 전 작업 칩은 다른 날짜로 드래그해서 일정을 바로 옮길 수 있어요.</p>';
   if(calendarViewMode==='all') html+='<p class="muted" style="margin-bottom:0">칩 앞 두 글자는 프로젝트 이름이에요. 완료 처리한 프로젝트는 제외해요.</p>';
   sheet.innerHTML=html;
   sheet.querySelectorAll('.view-btn').forEach(b=>b.onclick=()=>{calendarViewMode=b.dataset.mode;renderCalendarNav(proj);});
-  sheet.querySelectorAll('.cal-day[data-key]').forEach(b=>b.onclick=()=>openModal(b.dataset.key));
+
+  sheet.querySelectorAll('.draggable-task').forEach(chip=>{
+    chip.ondragstart=e=>{
+      const payload={
+        projectId:chip.dataset.dragProject,
+        stage:chip.dataset.dragStage,
+        num:chip.dataset.dragPage?Number(chip.dataset.dragPage):null,
+        single:chip.dataset.dragSingle==='1',
+        sourceDate:chip.dataset.dragSource
+      };
+      calendarDragState=payload;
+      chip.classList.add('dragging-task');
+      try{
+        e.dataTransfer.effectAllowed='move';
+        e.dataTransfer.setData('text/plain',JSON.stringify(payload));
+      }catch(_){}
+    };
+    chip.ondragend=()=>{
+      chip.classList.remove('dragging-task');
+      calendarDragState=null;
+      sheet.querySelectorAll('.cal-day.drag-over').forEach(d=>d.classList.remove('drag-over'));
+    };
+  });
+
+  sheet.querySelectorAll('.cal-day[data-key]').forEach(day=>{
+    day.ondragover=e=>{
+      if(!calendarDragState)return;
+      e.preventDefault();
+      if(e.dataTransfer)e.dataTransfer.dropEffect='move';
+      day.classList.add('drag-over');
+    };
+    day.ondragleave=e=>{
+      if(!day.contains(e.relatedTarget)) day.classList.remove('drag-over');
+    };
+    day.ondrop=e=>{
+      if(!calendarDragState)return;
+      e.preventDefault();e.stopPropagation();
+      day.classList.remove('drag-over');
+      let payload=calendarDragState;
+      try{
+        const raw=e.dataTransfer?.getData('text/plain');
+        if(raw)payload=JSON.parse(raw);
+      }catch(_){}
+      const targetDate=day.dataset.key,sourceDate=payload?.sourceDate;
+      calendarDropSuppressUntil=Date.now()+400;
+      if(!payload||targetDate===sourceDate){calendarDragState=null;return;}
+      if(moveCalendarEntry(payload,targetDate)){
+        scheduleSave();renderMain();
+        const movedProj=state.projects.find(p=>p.id===payload.projectId);
+        showToast(`${movedProj?.name||'일정'} · ${shortDate(targetDate)}로 이동했어요`);
+      }else showToast('완료된 작업은 날짜를 이동할 수 없어요');
+      calendarDragState=null;
+    };
+    day.onclick=()=>{if(Date.now()<calendarDropSuppressUntil)return;openModal(day.dataset.key);};
+  });
   $('prevMonthBtn').onclick=()=>{shiftMonth(-1);renderCalendarNav(proj);};$('nextMonthBtn').onclick=()=>{shiftMonth(1);renderCalendarNav(proj);};
 }
 let currentModalDate=null,modalProjectId=null,modalStage=null,modalHoliday=false,modalHolidayOverride=null;
